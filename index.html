@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅行预算计算器</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef4fa;
+  color: #203047;
+}
+
+header {
+  background: #1769aa;
+  color: white;
+  padding: 30px 20px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+}
+
+main {
+  max-width: 650px;
+  margin: 25px auto;
+  padding: 24px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px #00000015;
+}
+
+label {
+  display: block;
+  margin-top: 16px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  border: 1px solid #b9c8d8;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 14px;
+  border: none;
+  border-radius: 9px;
+  background: #1769aa;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #12548a;
+}
+
+#result {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 10px;
+  background: #e4f3ff;
+  line-height: 1.8;
+}
+
+@media (max-width: 700px) {
+  main {
+    margin: 15px;
+    padding: 18px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>旅行预算计算器</h1>
+  <p>输入旅行费用，计算总预算</p>
+</header>
+
+<main>
+  <form id="budgetForm">
+    <label for="destination">旅行目的地</label>
+    <input id="destination" placeholder="例如：伊豆大岛">
+
+    <label for="days">旅行天数</label>
+    <input id="days" type="number" min="1" step="1" value="3" required>
+
+    <label for="people">旅行人数</label>
+    <input id="people" type="number" min="1" step="1" value="1" required>
+
+    <label for="transport">交通总费用（日元）</label>
+    <input id="transport" type="number" min="0" value="8000" required>
+
+    <label for="hotel">每晚住宿总费用（日元）</label>
+    <input id="hotel" type="number" min="0" value="5000" required>
+
+    <label for="food">每人每天餐饮费（日元）</label>
+    <input id="food" type="number" min="0" value="2000" required>
+
+    <label for="other">其他总费用（日元）</label>
+    <input id="other" type="number" min="0" value="3000" required>
+
+    <button type="submit">计算旅行预算</button>
+  </form>
+
+  <section id="result" hidden aria-live="polite"></section>
+</main>
+
+<script>
+const getNumber = id =>
+  Number(document.getElementById(id).value);
+
+const yen = amount =>
+  amount.toLocaleString("ja-JP") + " 円";
+
+document.getElementById("budgetForm")
+  .addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const days = getNumber("days");
+    const people = getNumber("people");
+    const transport = getNumber("transport");
+    const hotel = getNumber("hotel") * (days - 1);
+    const food = getNumber("food") * days * people;
+    const other = getNumber("other");
+
+    const total = transport + hotel + food + other;
+    const perPerson = Math.ceil(total / people);
+
+    const destination =
+      document.getElementById("destination").value.trim()
+      || "未填写目的地";
+
+    const result = document.getElementById("result");
+
+    result.textContent =
+      "目的地：" + destination +
+      "\n交通费：" + yen(transport) +
+      "\n住宿费：" + yen(hotel) +
+      "\n餐饮费：" + yen(food) +
+      "\n其他费用：" + yen(other) +
+      "\n总预算：" + yen(total) +
+      "\n人均预算：" + yen(perPerson);
+
+    result.style.whiteSpace = "pre-line";
+    result.hidden = false;
+  });
+</script>
+
+</body>
+</html>
